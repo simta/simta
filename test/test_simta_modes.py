@@ -104,7 +104,7 @@ def test_punishment_trigger_nobanner(simta, testmsg):
     conn.settimeout(5)
     conn.sendall(b'EHLO itsanevilclient\r\n')
     response = conn.recv(4096).splitlines()
-    assert response[0][:3] == b'220'
+    assert response[0][:3] == b'554'
     # Sometimes the first recv will get both the banner and the EHLO response.
     # Sometimes it won't.
     if len(response) == 1:

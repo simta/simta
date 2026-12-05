@@ -91,7 +91,6 @@ extern char *version;
 enum smtp_mode {
     SMTP_MODE_NORMAL,
     SMTP_MODE_DISABLED,
-    SMTP_MODE_REFUSE,
     SMTP_MODE_UNAUTHENTICATED,
     SMTP_MODE_INSECURE,
     SMTP_MODE_GLOBAL_RELAY,
@@ -350,8 +349,6 @@ set_smtp_mode(struct receive_data *r, const char *mode, const char *msg) {
         new_mode = SMTP_MODE_INSECURE;
     } else if (strcmp(mode, "normal") == 0) {
         new_mode = SMTP_MODE_NORMAL;
-    } else if (strcmp(mode, "refuse") == 0) {
-        new_mode = SMTP_MODE_REFUSE;
     } else if (strcmp(mode, "tarpit") == 0) {
         new_mode = SMTP_MODE_TARPIT;
     } else if (strcmp(mode, "tempfail") == 0) {
@@ -3189,7 +3186,7 @@ smtp_receive(int fd, struct connection_info *c, struct simta_socket *ss) {
                         r.r_ip, r.r_remote_hostname, (r.r_acl_result)->acl_list,
                         (r.r_acl_result)->acl_result,
                         (r.r_acl_result)->acl_reason);
-                set_smtp_mode(&r, "refuse", (r.r_acl_result)->acl_reason);
+                set_smtp_mode(&r, "disabled", (r.r_acl_result)->acl_reason);
             }
         }
 
@@ -3256,7 +3253,7 @@ smtp_receive(int fd, struct connection_info *c, struct simta_socket *ss) {
         simta_debuglog(3, "Connect.in [%s] %s: sending banner", r.r_ip,
                 r.r_remote_hostname);
 
-        if (r.r_smtp_mode == SMTP_MODE_REFUSE) {
+        if (r.r_smtp_mode == SMTP_MODE_DISABLED) {
             if (snet_writef(r.r_snet, "554 <%s> %s %s: %s\r\n", simta_hostname,
                         S_DENIED, r.r_ip,
                         r.r_acl_result ? (r.r_acl_result)->acl_reason
